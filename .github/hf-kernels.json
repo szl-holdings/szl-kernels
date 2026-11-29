@@ -1,5 +1,6 @@
 {
   "schema": "szl.hf-kernels/v1",
+  "variant_entrypoint": "root-and-nested",
   "$comment": "Consumed by .github/workflows/hf-kernel-publish.yml via scripts/szl_kernel_publish.py. This repository is the single source of the Hub kernel repo SZLHOLDINGS/szl-kernels. The Kernel Hub API is torch-ext/szl_kernels/_kernel_api.py, staged as szl_kernels/__init__.py with its closed import set; the pip entrypoint (MiniEmbed, estate) is not published to the kernel repo. The model repo SZLHOLDINGS/szl-kernels also hosts the SZL-MiniEmbed table and stays with tools/publish_source_binding.py, so no model_twin is configured here.",
   "kernels": [
     {

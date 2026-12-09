@@ -1,0 +1,72 @@
+{
+  "schema": "szl.wiring.v1",
+  "repository": "szl-holdings/szl-kernels",
+  "classification": "PARTIAL",
+  "target": "WIRED",
+  "layers": {
+    "python_backend": {
+      "present": true,
+      "existing": [
+        "kernel sources",
+        "MiniEmbed reference software"
+      ]
+    },
+    "frontend_adapter": {
+      "present": false,
+      "reason": "kernel artifact suite; UI is provided by Command Lab"
+    },
+    "evidence_boundary": {
+      "present": true,
+      "existing": [
+        "receipts",
+        "README provenance",
+        "DOI metadata"
+      ]
+    },
+    "ci_operations": {
+      "present": true,
+      "existing": [
+        "repository workflows where present"
+      ]
+    }
+  },
+  "quartet": {
+    "python": true,
+    "frontend": false,
+    "lean": false,
+    "rust": false,
+    "coq": false,
+    "rationale": "Kernel reference software remains Python-first; native kernels require separate benchmark and receipt gates."
+  },
+  "hf_alignment": {
+    "mapping_status": "EXPLICIT_MAPPING_REQUIRED",
+    "candidate_assets": [
+      "SZLHOLDINGS/szl-kernels"
+    ],
+    "asset_type": "kernel",
+    "immutable_revision_required": true
+  },
+  "leader_study": [
+    {
+      "name": "PyTorch",
+      "source": "https://pytorch.org/docs/stable/",
+      "adoption": "Study tensor and device contracts."
+    },
+    {
+      "name": "Triton",
+      "source": "https://triton-lang.org/main/",
+      "adoption": "Study kernel boundary and benchmark evidence."
+    },
+    {
+      "name": "Hugging Face Hub",
+      "source": "https://huggingface.co/docs/hub/",
+      "adoption": "Study immutable artifact revision and card parity."
+    }
+  ],
+  "acceptance": [
+    "validate JSON manifest",
+    "run kernel sanity/evidence checks",
+    "attach immutable HF kernel revision"
+  ],
+  "rollback": "Delete manifest from branch."
+}

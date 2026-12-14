@@ -23,6 +23,10 @@ szl-governance:
 
 # SZL Kernels · Governed Compute
 <!-- HOLO3D:v1 -->
+## Scope and data boundary
+
+Non-clinical status and rules for patient data, PHI, or synthetic-only inputs are UNKNOWN because the excerpt does not state them. Existing tests and replay do not establish clinical fitness.
+
 ## SZL Holo-Stats 3D
 
 ![SZL Holo-Stats 3D](assets/holo_stats_3d.svg)
@@ -165,6 +169,14 @@ is preserved; it is not evidence of a hardware probe.
 > exported chain verifier before relying on it.
 
 ## Quickstart
+
+## What this is NOT
+
+- MiniEmbed is not a Transformers or general-purpose language model; it is a PPMI/SVD word-embedding table.
+- Λ is Conjecture 1, advisory only, and its uniqueness is unproven.
+- Existing tests and replay are bounded checks; they do not establish independent retrieval quality, clinical fitness, production readiness, or a new publication.
+- Physical energy claims require real measurements and reviewed meter evidence. Energy readings are caller-supplied and are None when not supplied.
+- Verification proves integrity and origin, never accuracy or performance.
 
 ```bash
 pip install kernels torch

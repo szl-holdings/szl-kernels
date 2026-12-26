@@ -64,9 +64,25 @@ PH2_WARMUP = 2
 PH2_ITERS = 5
 
 
+def _mm(a, b):
+    """Matmul for the reference op; CPU bf16 operands are computed in fp32.
+
+    CUDA (the device lane) and every other dtype keep the original native
+    matmul unchanged. On CPU, bf16 operands are upcast to fp32 first (exact:
+    every bf16 value is representable in fp32), which keeps the same operand
+    quantization with fp32 accumulation. Reason: multithreaded CPU bf16 batched
+    matmul on torch 2.14.1+cpu intermittently returned wrong values (up to
+    ~17 abs deviation between identical calls), which made this reference op
+    miss the 0.05 gate (0.599) at random. The gate is unchanged.
+    """
+    if a.device.type == "cpu" and a.dtype == torch.bfloat16:
+        return torch.matmul(a.float(), b.float())
+    return torch.matmul(a, b)
+
+
 def _causal_scores(q, k_tile, m0, n0, scale):
     # q: (B, H, tm, d) rows [m0, m0+tm); k_tile: (B, H, tn, d) cols [n0, n0+tn)
-    s = torch.matmul(q, k_tile.transpose(-1, -2)) * scale
+    s = _mm(q, k_tile.transpose(-1, -2)) * scale
     rows = m0 + torch.arange(q.shape[-2], device=q.device).view(-1, 1)
     cols = n0 + torch.arange(k_tile.shape[-2], device=q.device).view(1, -1)
     s = s.masked_fill(cols > rows, float("-inf"))
@@ -132,7 +148,7 @@ def ref_tiled_attention(q, k, v, *, conditional_rescale=False,
                 acc[:, :, m0:m0 + tm, :] = acc[:, :, m0:m0 + tm, :] * corr.unsqueeze(-1)
                 denom[:, :, m0:m0 + tm] = denom[:, :, m0:m0 + tm] * corr
                 run_max[:, :, m0:m0 + tm] = new_max
-            pv = torch.matmul(p.to(v_tile.dtype), v_tile).float()
+            pv = _mm(p.to(v_tile.dtype), v_tile).float()
             ps = p.sum(dim=-1)
             acc[:, :, m0:m0 + tm, :] = acc[:, :, m0:m0 + tm, :] + pv
             denom[:, :, m0:m0 + tm] = denom[:, :, m0:m0 + tm] + ps

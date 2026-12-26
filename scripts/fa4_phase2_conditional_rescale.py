@@ -66,7 +66,12 @@ PH2_ITERS = 5
 
 def _causal_scores(q, k_tile, m0, n0, scale):
     # q: (B, H, tm, d) rows [m0, m0+tm); k_tile: (B, H, tn, d) cols [n0, n0+tn)
-    s = torch.matmul(q, k_tile.transpose(-1, -2)) * scale
+    # fp32 GEMM: the reference contract is "bf16 in / fp32 softmax", and the
+    # fp32 math reference (SDPA on .float() inputs) computes QK in fp32 too.
+    # It also avoids a torch 2.14.1+cpu oneDNN bf16 matmul defect that
+    # intermittently returns corrupted (partially zero) tiles when run with
+    # more than one CPU thread.
+    s = torch.matmul(q.float(), k_tile.float().transpose(-1, -2)) * scale
     rows = m0 + torch.arange(q.shape[-2], device=q.device).view(-1, 1)
     cols = n0 + torch.arange(k_tile.shape[-2], device=q.device).view(1, -1)
     s = s.masked_fill(cols > rows, float("-inf"))
@@ -132,7 +137,7 @@ def ref_tiled_attention(q, k, v, *, conditional_rescale=False,
                 acc[:, :, m0:m0 + tm, :] = acc[:, :, m0:m0 + tm, :] * corr.unsqueeze(-1)
                 denom[:, :, m0:m0 + tm] = denom[:, :, m0:m0 + tm] * corr
                 run_max[:, :, m0:m0 + tm] = new_max
-            pv = torch.matmul(p.to(v_tile.dtype), v_tile).float()
+            pv = torch.matmul(p, v_tile.float())
             ps = p.sum(dim=-1)
             acc[:, :, m0:m0 + tm, :] = acc[:, :, m0:m0 + tm, :] + pv
             denom[:, :, m0:m0 + tm] = denom[:, :, m0:m0 + tm] + ps

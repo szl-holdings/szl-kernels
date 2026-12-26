@@ -87,3 +87,31 @@ def test_correctness_gate_reports_both_arms():
         assert ok, (flag, diff)
         assert diff <= 0.05
         assert stats["tiles"] > 0
+
+
+def test_tiled_reference_is_stable_run_to_run_and_across_threads():
+    # regression: CPU bf16 batched matmul on torch 2.14.1+cpu returned
+    # intermittently wrong values under multithreading (max diff 0.599 vs
+    # the unchanged 0.05 gate). Each run must be bit-identical at a fixed
+    # thread count, agree with the single-thread result, and pass the gate.
+    q, k, v = _mk(2, 96, 8, 2, 16)
+    ref = _ref(q, k, v)
+    prev_threads = torch.get_num_threads()
+    try:
+        torch.set_num_threads(1)
+        single = ph2.ref_tiled_attention(q, k, v, tile=32,
+                                         conditional_rescale=True).float()
+        torch.set_num_threads(max(4, prev_threads))
+        first = ph2.ref_tiled_attention(q, k, v, tile=32,
+                                        conditional_rescale=True).float()
+        assert (first - single).abs().amax().item() <= 1e-2  # one bf16 ulp near 1
+        for flag in (True, False):
+            for _ in range(25):
+                got = ph2.ref_tiled_attention(q, k, v, tile=32,
+                                              conditional_rescale=flag).float()
+                if flag:
+                    assert torch.equal(got, first)
+                diff = (got - ref).abs().amax().item()
+                assert math.isfinite(diff) and diff <= 0.05, (flag, diff)
+    finally:
+        torch.set_num_threads(prev_threads)

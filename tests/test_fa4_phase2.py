@@ -14,6 +14,7 @@ import math
 import os
 import sys
 
+import pytest
 import torch
 import torch.nn.functional as F
 
@@ -89,29 +90,64 @@ def test_correctness_gate_reports_both_arms():
         assert stats["tiles"] > 0
 
 
-def test_tiled_reference_is_stable_run_to_run_and_across_threads():
+@pytest.mark.parametrize("shape", [(1, 128, 4, 2, 32), (2, 96, 8, 2, 16)])
+@pytest.mark.parametrize("flag", [False, True])
+def test_tiled_reference_is_stable_run_to_run_and_across_threads(shape, flag):
     # regression: CPU bf16 batched matmul on torch 2.14.1+cpu returned
     # intermittently wrong values under multithreading (max diff 0.599 vs
     # the unchanged 0.05 gate). Each run must be bit-identical at a fixed
     # thread count, agree with the single-thread result, and pass the gate.
-    q, k, v = _mk(2, 96, 8, 2, 16)
-    ref = _ref(q, k, v)
     prev_threads = torch.get_num_threads()
     try:
         torch.set_num_threads(1)
-        single = ph2.ref_tiled_attention(q, k, v, tile=32,
-                                         conditional_rescale=True).float()
-        torch.set_num_threads(max(4, prev_threads))
-        first = ph2.ref_tiled_attention(q, k, v, tile=32,
-                                        conditional_rescale=True).float()
-        assert (first - single).abs().amax().item() <= 1e-2  # one bf16 ulp near 1
-        for flag in (True, False):
+        q, k, v = _mk(*shape)
+        ref = _ref(q, k, v)
+        baselines = {}
+        for threads in (1, 4):
+            torch.set_num_threads(threads)
+            assert torch.get_num_threads() == threads
             for _ in range(25):
-                got = ph2.ref_tiled_attention(q, k, v, tile=32,
-                                              conditional_rescale=flag).float()
-                if flag:
-                    assert torch.equal(got, first)
+                got = ph2.ref_tiled_attention(
+                    q, k, v, tile=32, conditional_rescale=flag
+                ).float()
+                if threads not in baselines:
+                    baselines[threads] = got.clone()
+                assert torch.equal(got, baselines[threads]), threads
                 diff = (got - ref).abs().amax().item()
-                assert math.isfinite(diff) and diff <= 0.05, (flag, diff)
+                assert math.isfinite(diff) and diff <= 0.05, (threads, diff)
+        assert (baselines[4] - baselines[1]).abs().amax().item() <= 1e-2
     finally:
         torch.set_num_threads(prev_threads)
+
+
+@pytest.mark.parametrize("flag", [False, True])
+@pytest.mark.parametrize("dtype,expected", [
+    (torch.bfloat16, torch.float32),
+    (torch.float64, torch.float64),  # guard against unconditionally casting to fp32
+])
+def test_cpu_tile_matmul_operands(monkeypatch, dtype, expected, flag):
+    # Two sequence blocks give three causal tile pairs. Choose d != tile
+    # so the inner dimension distinguishes QK (16) from PV (32).
+    q, k, v = _mk(1, 64, 2, 1, 16, dtype=dtype, zero_q=True)
+    matmul = torch.matmul
+    calls = []
+
+    def record(a, b):
+        calls.append((a.shape[-1], a.dtype, b.dtype))
+        return matmul(a, b)
+
+    monkeypatch.setattr(torch, "matmul", record)
+    out, stats = ph2.ref_tiled_attention(
+        q, k, v, tile=32, conditional_rescale=flag, return_stats=True
+    )
+    assert calls == [(16, expected, expected), (32, expected, expected)] * 3
+    assert out.dtype == dtype
+    assert stats["skipped_rescales"] == (1 if flag else 0)
+
+
+@pytest.mark.parametrize("flag", [False, True])
+def test_fp32_tiled_reference_matches_sdpa(flag):
+    q, k, v = _mk(2, 96, 8, 2, 16, dtype=torch.float32)
+    got = ph2.ref_tiled_attention(q, k, v, tile=32, conditional_rescale=flag)
+    diff = (got - _ref(q, k, v)).abs().amax().item()
+    assert math.isfinite(diff) and diff <= 1e-5, diff

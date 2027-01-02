@@ -1,0 +1,58 @@
+{
+  "claim_gate": "PARITY_ONLY",
+  "external_trust_root": null,
+  "inputs": [
+    {
+      "path": "frontier/p6_cat03/frozen_cases.json",
+      "sha256": "003a038ad5dc53b45561404a575d0a65fae3f74e96bf92e8670d30e76e2c1dce"
+    },
+    {
+      "path": "torch-ext/szl_kernels/retrieval.py",
+      "sha256": "93550e9431edbf20fa7b06aed78ed5e93a66797ebc2d1a3b3e5e86cc0a4c6ca2"
+    },
+    {
+      "path": "frontier/checked_norm/checked_rms_norm.py",
+      "sha256": "8bc67c78a2ecb26169ee316e35a161138179846fa6080cfa77f4da6dd4f38a4a"
+    },
+    {
+      "path": "scripts/fa4_phase2_conditional_rescale.py",
+      "sha256": "1f4abe1457d1011b80785c1566097e12b5c435203eae90f2d74ef941e92e5e56"
+    },
+    {
+      "path": "frontier/p6_cat03/preregistration.json",
+      "sha256": "1def83906c6edde8f6982e1f1de16aa93188738746b8afab6590f4519069d1bc"
+    },
+    {
+      "path": "frontier/p6_cat03_harness.py",
+      "sha256": "91adfe72b7e74af67dbde9b8a19f7b1eaaa41f2aa077f68461f9d831562a1ec3"
+    }
+  ],
+  "key_state": "KEY_UNAVAILABLE",
+  "outputs": [
+    {
+      "path": "frontier/p6_cat03/results.json",
+      "sha256": "84ab9c7a03910809522097e1f7b8bb6c9df1e880e79e39cbd90e364cc078f014"
+    },
+    {
+      "path": "frontier/p6_cat03/negative_findings.json",
+      "sha256": "f24a3378bdff942920347fd69298f2fc6d8b9930ed055f6a147cfc27230a337f"
+    }
+  ],
+  "record": "p6.witness_manifest/v1",
+  "referee": {
+    "id": "p6-cat03-replay-check",
+    "note": "The witness does not record its own replay. Run the replay command; its exit code is the check. This is not an external reviewer.",
+    "verdict": "NOT_RECORDED_IN_WITNESS"
+  },
+  "replay_command": "python3 frontier/p6_cat03_harness.py --check",
+  "replay_exit_code": "NOT_RECORDED_IN_WITNESS",
+  "self_signed": false,
+  "signature": null,
+  "signature_state": "SIGNATURE_ABSENT",
+  "superiority_claimed": false,
+  "witness": {
+    "id": "p6-cat03-hash-manifest",
+    "kind": "hash_manifest",
+    "role": "Witness"
+  }
+}

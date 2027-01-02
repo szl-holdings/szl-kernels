@@ -1,0 +1,39 @@
+{
+  "category_id": "cat-03-kernel-parity",
+  "claim_gate": "PARITY_ONLY",
+  "findings": [
+    {
+      "finding": "governed_cosine_topk has no CUDA or Blackwell same-device baseline in this run. The matched baseline executed here is the unblocked float64 cosine top-k on CPU, the same device as the blocked candidate. CUDA parity stays NOT_RUN.",
+      "id": "NF-C3-01",
+      "status": "NOT_RUN"
+    },
+    {
+      "finding": "checked_rms_norm is a Triton CUDA kernel. This host has no CUDA device used by the harness, and the Triton kernel was not launched. Only the eager checked_torch_reference was compared with an independent float64 RMSNorm on CPU. Historical GPU receipts are not re-measured here.",
+      "id": "NF-C3-02",
+      "status": "NOT_RUN"
+    },
+    {
+      "finding": "YARQA-ATTN has no CUDA build in this repository. No YARQA-ATTN kernel was compiled or executed. Status remains NOT_RUN.",
+      "id": "NF-C3-03",
+      "status": "NOT_RUN"
+    },
+    {
+      "finding": "No performance, latency, or speedup measurement was taken. Correctness parity is not a speed claim. superiority_claimed is false.",
+      "id": "NF-C3-04",
+      "status": "NOT_RUN"
+    },
+    {
+      "finding": "The witness is an unsigned hash manifest. signature_state is SIGNATURE_ABSENT and key_state is KEY_UNAVAILABLE. This is not an independent signed review.",
+      "id": "NF-C3-05",
+      "status": "SIGNATURE_ABSENT"
+    },
+    {
+      "finding": "The unstable score-only tie ablation did not change indices on the frozen tie case, so that ablation did not separate tie-break behavior.",
+      "id": "NF-C3-06",
+      "status": "OBSERVED"
+    }
+  ],
+  "promotion": "HOLD",
+  "record": "p6.negative_findings/v1",
+  "superiority_claimed": false
+}

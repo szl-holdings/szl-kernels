@@ -54,7 +54,7 @@
           {
             "conditional_rescale": false,
             "deterministic_repeats": true,
-            "max_abs_error_vs_sdpa": 0.005446434020996094,
+            "max_abs_error_vs_sdpa": 0.005446195602416992,
             "passed": true,
             "skipped_fraction": 0.0,
             "skipped_rescales": 0,
@@ -64,7 +64,7 @@
           {
             "conditional_rescale": true,
             "deterministic_repeats": true,
-            "max_abs_error_vs_sdpa": 0.005446434020996094,
+            "max_abs_error_vs_sdpa": 0.005446195602416992,
             "passed": true,
             "skipped_fraction": 0.0,
             "skipped_rescales": 0,
@@ -509,6 +509,6 @@
   "record": "p6.cat03.results/v1",
   "signature_state": "SIGNATURE_ABSENT",
   "superiority_claimed": false,
-  "torch_version_observed": "2.14.1+cpu",
+  "torch_version_observed": "2.7.1+cpu",
   "winner": null
 }

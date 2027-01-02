@@ -36,13 +36,36 @@ FROZEN_PATHS = (
     "scripts/fa4_phase2_conditional_rescale.py",
 )
 
-WITNESS_INPUTS = FROZEN_PATHS + (
+# Repository modules executed transitively by the candidate imports. They are
+# bound by the witness and checked before any candidate code is imported.
+BOUND_DEPENDENCIES = (
+    "torch-ext/szl_kernels/__init__.py",
+    "torch-ext/szl_kernels/_chain.py",
+    "torch-ext/szl_kernels/_ops.py",
+    "torch-ext/szl_kernels/miniembed.py",
+    "torch-ext/szl_kernels/estate.py",
+    "scripts/fa4_phase1_baselines.py",
+)
+CUDA_SCRIPT = "frontier/cuda_cosine_baseline.py"
+CUDA_RESULT = "frontier/p6_cat03/cuda_same_device_baseline.json"
+
+WITNESS_INPUTS = FROZEN_PATHS + BOUND_DEPENDENCIES + (
     "frontier/p6_cat03/preregistration.json",
     "frontier/p6_cat03_harness.py",
+    CUDA_SCRIPT,
 )
 WITNESS_OUTPUTS = (
     "frontier/p6_cat03/results.json",
     "frontier/p6_cat03/negative_findings.json",
+    CUDA_RESULT,
+)
+
+# Host observations are recorded but are not part of the semantic replay
+# contract. Each is type-checked instead of silently ignored.
+ENVIRONMENT_FIELDS = (
+    "torch_version_observed",
+    "cuda_available_observed",
+    "triton_import_stubbed",
 )
 
 REQUIRED_NEGATIVE_IDS = (
@@ -66,11 +89,36 @@ def sha256_file(path: Path) -> str:
 
 
 def canonical_bytes(obj: object) -> bytes:
-    return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return (json.dumps(obj, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+
+
+def _reject_constant(name: str):
+    raise ValueError(f"nonstandard JSON constant: {name}")
 
 
 def load_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
+
+
+def nonfinite_paths(obj: object, prefix: str = "") -> list[str]:
+    found: list[str] = []
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            found.extend(nonfinite_paths(value, prefix + "/" + str(key)))
+    elif isinstance(obj, list):
+        for i, value in enumerate(obj):
+            found.extend(nonfinite_paths(value, prefix + f"[{i}]"))
+    elif isinstance(obj, float) and not math.isfinite(obj):
+        found.append(prefix)
+    return found
+
+
+def dependency_errors() -> list[str]:
+    errors = []
+    for rel in BOUND_DEPENDENCIES + (CUDA_SCRIPT, CUDA_RESULT):
+        if not (ROOT / rel).is_file():
+            errors.append(f"bound file missing: {rel}")
+    return errors
 
 
 def digest_nested(obj: object) -> str:
@@ -205,6 +253,10 @@ def materialize_cases(torch, spec: dict) -> tuple[dict, list[str]]:
 
 
 def _close(torch, got, ref, atol: float, rtol: float) -> tuple[bool, float]:
+    if tuple(got.shape) != tuple(ref.shape):
+        return False, float("inf")
+    if not bool(torch.isfinite(got.float()).all()) or not bool(torch.isfinite(ref.float()).all()):
+        return False, float("inf")
     diff = (got.float() - ref.float()).abs()
     max_abs = float(diff.max().item()) if diff.numel() else 0.0
     limit = atol + rtol * ref.float().abs()
@@ -397,9 +449,12 @@ def eval_rms(torch, materialized: dict) -> dict:
         except ValueError as exc:
             kernel_rejected = True
             kernel_error = str(exc)
-        except Exception as exc:  # stubbed triton must not be treated as a kernel result
-            kernel_rejected = True
-            kernel_error = type(exc).__name__ + ": " + str(exc)
+        except Exception as exc:  # unexpected failure is not a clean CPU rejection
+            kernel_rejected = False
+            kernel_error = "UNEXPECTED " + type(exc).__name__ + ": " + str(exc)
+        if kernel_rejected and "CUDA" not in (kernel_error or ""):
+            kernel_rejected = False
+            kernel_error = "UNEXPECTED rejection reason: " + str(kernel_error)
         passed = ok and repeats_equal and kernel_rejected
         if not passed:
             failures.append(case_id)
@@ -502,8 +557,8 @@ def build_negative_findings(results: dict) -> dict:
     findings = [
         {
             "id": "NF-C3-01",
-            "finding": "governed_cosine_topk has no CUDA or Blackwell same-device baseline in this run. The matched baseline executed here is the unblocked float64 cosine top-k on CPU, the same device as the blocked candidate. CUDA parity stays NOT_RUN.",
-            "status": "NOT_RUN",
+            "finding": "The CPU harness lane did not execute CUDA; its matched baseline is the unblocked float64 cosine top-k on CPU, the same device as the blocked candidate. A separate same-device CUDA baseline for governed_cosine_topk was run on forever-home and is recorded in frontier/p6_cat03/cuda_same_device_baseline.json; --check verifies that record's internal consistency and hashes but does not re-execute it on GPU. checked_rms_norm and FA4 CUDA lanes, Blackwell-specific kernel gates, and performance stay NOT_RUN.",
+            "status": "CPU_LANE_NOT_RUN_SEPARATE_CUDA_RECORD",
         },
         {
             "id": "NF-C3-02",
@@ -552,6 +607,7 @@ def build_negative_findings(results: dict) -> dict:
 
 def run() -> dict:
     errors: list[str] = []
+    errors.extend(dependency_errors())
     if not PREREG.is_file():
         return {"ok": False, "errors": ["preregistration missing"]}
     if not CASES.is_file():
@@ -607,7 +663,164 @@ def replay_projection(results: dict) -> dict:
     projected = json.loads(json.dumps(results))
     projected.pop("torch_version_observed", None)
     projected.pop("cuda_available_observed", None)
+    rms = projected.get("checked_rms_norm")
+    if isinstance(rms, dict):
+        rms.pop("triton_import_stubbed", None)
     return projected
+
+
+def environment_field_errors(results: dict) -> list[str]:
+    errors = []
+    if not isinstance(results.get("torch_version_observed"), str):
+        errors.append("torch_version_observed missing or not a string")
+    if not isinstance(results.get("cuda_available_observed"), bool):
+        errors.append("cuda_available_observed missing or not a boolean")
+    rms = results.get("checked_rms_norm")
+    if not isinstance(rms, dict) or not isinstance(rms.get("triton_import_stubbed"), bool):
+        errors.append("triton_import_stubbed missing or not a boolean")
+    return errors
+
+
+def _drift_bound(path: str) -> float:
+    if path.startswith("/governed_cosine_topk/"):
+        return COSINE_ATOL + COSINE_RTOL
+    if path.startswith("/checked_rms_norm/"):
+        return RMS_ATOL + RMS_RTOL
+    if path.startswith("/fa4_phase2/"):
+        return FA4_ATOL
+    return 0.0
+
+
+CUDA_TOL = {"atol": COSINE_ATOL, "rtol": COSINE_RTOL}
+
+
+def _num(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_cuda_record() -> tuple[list[str], str]:
+    """Verify the recorded forever-home CUDA same-device baseline.
+
+    This checks internal consistency of the record (indices, scores, tolerances,
+    devices, repeats, source hashes). It does not re-execute the GPU run, so a
+    pass is reported as RECORD_CONSISTENT, not REPLAY_VERIFIED.
+    """
+    errors: list[str] = []
+    path = ROOT / CUDA_RESULT
+    if not path.is_file():
+        return [f"CUDA baseline record missing: {CUDA_RESULT}"], "MISSING"
+    try:
+        rec = load_json(path)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return [f"CUDA baseline record unreadable: {exc}"], "UNREADABLE"
+    if not isinstance(rec, dict):
+        return ["CUDA baseline record is not an object"], "MALFORMED"
+    for bad in nonfinite_paths(rec):
+        errors.append(f"CUDA record nonfinite value at {bad}")
+    expect = {
+        "record": "p6.cat03.cuda_same_device_baseline/v1",
+        "kernel": "governed_cosine_topk",
+        "superiority_claimed": False,
+        "claim_gate": "PARITY_ONLY",
+        "performance": "NOT_RUN",
+    }
+    for key, value in expect.items():
+        if rec.get(key) != value:
+            errors.append(f"CUDA record field not fail-closed: {key}")
+    if rec.get("frozen_cases_sha256") != sha256_file(CASES):
+        errors.append("CUDA record frozen_cases_sha256 mismatch")
+    if rec.get("retrieval_py_sha256") != sha256_file(ROOT / "torch-ext/szl_kernels/retrieval.py"):
+        errors.append("CUDA record retrieval_py_sha256 mismatch")
+    if rec.get("host_observed") != "forever-home":
+        errors.append("CUDA record host_observed is not forever-home")
+    tol = rec.get("tolerance")
+    if not isinstance(tol, dict) or tol.get("atol") != COSINE_ATOL or tol.get("rtol") != COSINE_RTOL or tol.get("index_match") != "exact":
+        errors.append("CUDA record tolerance does not match preregistered cosine gate")
+    frozen = {c["id"]: c for c in load_json(CASES)["cases"]}
+    cases = rec.get("cases")
+    if not isinstance(cases, list) or sorted(c.get("id") for c in cases if isinstance(c, dict)) != sorted(
+        ["cosine-random-b3-n37-d13-k7", "cosine-ties-and-zero-documents"]
+    ):
+        return errors + ["CUDA record case set mismatch"], "INCONSISTENT"
+    all_pass = True
+    for case in cases:
+        spec = frozen[case["id"]]
+        k = int(spec["k"])
+        base_idx = case.get("cuda_baseline_indices")
+        base_scores = case.get("cuda_baseline_scores")
+        arms = case.get("arms")
+        if not isinstance(arms, list) or [a.get("block_rows") for a in arms] != list(spec["block_rows"]):
+            errors.append(f"CUDA record block_rows mismatch: {case['id']}")
+            all_pass = False
+            continue
+        case_pass = True
+        for arm in arms:
+            tag = f"{case['id']} block_rows={arm.get('block_rows')}"
+            idx = arm.get("indices")
+            scores = arm.get("scores")
+            ok = True
+            if not (isinstance(idx, list) and isinstance(base_idx, list) and len(idx) == len(base_idx)):
+                errors.append(f"CUDA record indices malformed: {tag}")
+                ok = False
+            elif idx != base_idx:
+                ok = False
+            if arm.get("indices_match_same_device_cuda_baseline") is not (isinstance(idx, list) and idx == base_idx):
+                errors.append(f"CUDA record index flag disagrees with recorded indices: {tag}")
+            if not (isinstance(scores, list) and isinstance(base_scores, list) and len(scores) == len(base_scores)):
+                errors.append(f"CUDA record scores malformed: {tag}")
+                ok = False
+            else:
+                worst = 0.0
+                within = True
+                for row_g, row_b in zip(scores, base_scores):
+                    if len(row_g) != k or len(row_b) != k:
+                        errors.append(f"CUDA record score row length != k: {tag}")
+                        within = False
+                        break
+                    for g, b in zip(row_g, row_b):
+                        if not _num(g) or not _num(b):
+                            errors.append(f"CUDA record non-numeric score: {tag}")
+                            within = False
+                            break
+                        d = abs(float(g) - float(b))
+                        worst = max(worst, d)
+                        if d > COSINE_ATOL + COSINE_RTOL * abs(float(b)):
+                            within = False
+                if not within:
+                    ok = False
+                rec_err = arm.get("max_abs_score_error_vs_cuda_baseline")
+                if not _num(rec_err) or abs(float(rec_err) - worst) > 1e-12:
+                    errors.append(f"CUDA record max error disagrees with recorded scores: {tag}")
+                if arm.get("scores_within_tolerance") is not within:
+                    errors.append(f"CUDA record tolerance flag disagrees with recorded scores: {tag}")
+            if "expected_indices" in spec:
+                exp_ok = idx == spec["expected_indices"] and scores == spec["expected_scores"]
+                if arm.get("expected_tie_order_match") is not exp_ok:
+                    errors.append(f"CUDA record tie-order flag disagrees: {tag}")
+                if not exp_ok:
+                    ok = False
+            if arm.get("deterministic_repeats") is not True:
+                ok = False
+            if not (str(arm.get("candidate_device", "")).startswith("cuda") and str(arm.get("baseline_device", "")).startswith("cuda")):
+                errors.append(f"CUDA record arm not on a CUDA device: {tag}")
+                ok = False
+            if arm.get("candidate_device") != arm.get("baseline_device"):
+                errors.append(f"CUDA record candidate and baseline devices differ: {tag}")
+                ok = False
+            if arm.get("passed") is not ok:
+                errors.append(f"CUDA record arm passed flag disagrees with recomputation: {tag}")
+            case_pass = case_pass and ok
+        if case.get("passed") is not case_pass:
+            errors.append(f"CUDA record case passed flag disagrees: {case['id']}")
+        all_pass = all_pass and case_pass
+    if rec.get("passed") is not all_pass:
+        errors.append("CUDA record passed flag disagrees with recomputation")
+    want_status = "MEASURED_PASS" if all_pass else "MEASURED_FAIL"
+    if rec.get("cuda_same_device_baseline") != want_status:
+        errors.append("CUDA record status disagrees with recomputation")
+    if errors:
+        return errors, "INCONSISTENT"
+    return [], ("RECORD_CONSISTENT_" + want_status)
 
 
 def build_witness() -> dict:
@@ -690,6 +903,25 @@ def _committed_numeric_gate_errors(results: dict) -> list[str]:
     return errors
 
 
+def _discrete_diff_paths(a, b, prefix="") -> list[str]:
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for key in sorted(set(a) | set(b)):
+            if key not in a or key not in b:
+                out.append(f"discrete path missing on one side: {prefix}/{key}")
+            else:
+                out.extend(_discrete_diff_paths(a[key], b[key], prefix + "/" + str(key)))
+        return out
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        out = []
+        for i, (x, y) in enumerate(zip(a, b)):
+            out.extend(_discrete_diff_paths(x, y, prefix + f"[{i}]"))
+        return out
+    if a != b:
+        return [f"discrete mismatch at {prefix}: committed={a!r} replay={b!r}"]
+    return []
+
+
 def compare_results(committed: dict, replayed: dict) -> list[str]:
     """Compare replay to committed results.
 
@@ -703,6 +935,9 @@ def compare_results(committed: dict, replayed: dict) -> list[str]:
     errors.extend(_committed_numeric_gate_errors(committed))
     if canonical_bytes(left) == canonical_bytes(right):
         return errors
+    errors.extend(environment_field_errors(committed))
+    for bad in nonfinite_paths(committed):
+        errors.append(f"committed nonfinite value: {bad}")
     left_nums = dict(_numeric_paths(left))
     right_nums = dict(_numeric_paths(right))
 
@@ -715,6 +950,8 @@ def compare_results(committed: dict, replayed: dict) -> list[str]:
 
     if strip(left) != strip(right):
         errors.append("results.json discrete fields do not match replay")
+        sl, sr = strip(left), strip(right)
+        errors.extend(_discrete_diff_paths(sl, sr))
     if set(left_nums) != set(right_nums):
         errors.append("results.json numeric field set does not match replay")
     for path, committed_value in left_nums.items():
@@ -723,6 +960,13 @@ def compare_results(committed: dict, replayed: dict) -> list[str]:
             continue
         if not math.isfinite(float(committed_value)) or not math.isfinite(float(replay_value)):
             errors.append(f"nonfinite measurement: {path}")
+            continue
+        drift = abs(float(committed_value) - float(replay_value))
+        if drift > _drift_bound(path):
+            errors.append(
+                f"committed measurement differs from replay beyond drift bound: {path} "
+                f"committed={committed_value!r} replay={replay_value!r}"
+            )
     return errors
 
 
@@ -751,6 +995,8 @@ def check_outputs(bundle: dict) -> list[str]:
                 errors.append(f"negative finding missing: {required}")
         if negative.get("superiority_claimed") is not False or negative.get("claim_gate") != "PARITY_ONLY":
             errors.append("negative findings are not fail-closed")
+    cuda_errors, cuda_status = check_cuda_record()
+    errors.extend(cuda_errors)
     if not WITNESS.exists():
         errors.append("witness.json missing")
         return errors
@@ -793,12 +1039,16 @@ def check_outputs(bundle: dict) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    if argv not in ([], ["--check"], ["--write"]):
+        print(json.dumps({"ok": False, "errors": [f"unknown or conflicting arguments: {argv}; use --check or --write"]}, indent=2))
+        return 2
     bundle = run()
     if not bundle.get("ok"):
         print(json.dumps({k: bundle[k] for k in bundle if k != "prereg"}, indent=2, sort_keys=True))
         return 2
-    if "--check" in argv:
+    if argv != ["--write"]:
         errors = check_outputs(bundle)
+        _, cuda_status = check_cuda_record()
         if errors:
             print(json.dumps({"ok": False, "errors": errors}, indent=2))
             return 1
@@ -809,6 +1059,8 @@ def main(argv: list[str]) -> int:
             "superiority_claimed": False,
             "cuda_gates": "NOT_RUN",
             "blackwell_gates": "NOT_RUN",
+            "cuda_same_device_baseline_record": cuda_status,
+            "cuda_record_replayed_on_gpu_by_this_check": False,
         }, indent=2))
         return 0
     write_outputs(bundle)

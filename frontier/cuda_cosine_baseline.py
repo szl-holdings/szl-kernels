@@ -8,7 +8,6 @@ Correctness parity only. No timing, no speedup, no superiority claim.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -19,7 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "torch-ext"))
 sys.path.insert(0, str(ROOT / "frontier"))
 import p6_cat03_harness as H  # noqa: E402
-from szl_kernels import UnifiedReceiptChain, governed_cosine_topk  # noqa: E402
 
 
 def cuda_baseline(query, documents, k):
@@ -45,15 +43,29 @@ def main() -> int:
     if errs:
         print(json.dumps({"status": "FAIL_CLOSED", "errors": errs}, indent=2))
         return 2
+    import socket
+
+    host_observed = socket.gethostname()
+    if host_observed != "forever-home":
+        print(json.dumps({"status": "NOT_RUN", "reason": f"host {host_observed!r} is not forever-home"}))
+        return 3
+    # Candidate code is imported only after the freeze and digest checks pass.
+    from szl_kernels import UnifiedReceiptChain, governed_cosine_topk
+
     dev = torch.device("cuda:0")
+    gpu_name = torch.cuda.get_device_name(dev)
+    if "RTX PRO 6000 Blackwell" not in gpu_name:
+        print(json.dumps({"status": "NOT_RUN", "reason": f"GPU {gpu_name!r} is not the forever-home RTX PRO 6000 Blackwell"}))
+        return 3
     free_b, total_b = torch.cuda.mem_get_info(dev)
     out = {
         "record": "p6.cat03.cuda_same_device_baseline/v1",
         "kernel": "governed_cosine_topk",
         "candidate_implementation": "pytorch_float32_blocked_reference",
         "baseline": "unblocked float64 cosine top-k on the same CUDA device, stable sort, ascending document index tie break",
-        "host": "forever-home",
-        "gpu_name": torch.cuda.get_device_name(dev),
+        "host_observed": host_observed,
+        "host_identity": "self-reported by socket.gethostname(); not independently attested",
+        "gpu_name": gpu_name,
         "compute_capability": list(torch.cuda.get_device_capability(dev)),
         "torch_version": str(torch.__version__),
         "torch_cuda_version": str(torch.version.cuda),
@@ -85,13 +97,11 @@ def main() -> int:
         for br in cs["block_rows"]:
             first = None
             repeats_equal = True
-            receipt_dev = None
             for _ in range(H.REPEATS):
                 cur = governed_cosine_topk(UnifiedReceiptChain(), q, d, k=k, block_rows=int(br))
                 torch.cuda.synchronize()
                 if first is None:
                     first = cur
-                    receipt_dev = cur["receipt"]
                 elif not (torch.equal(cur["indices"], first["indices"]) and torch.equal(cur["scores"], first["scores"])):
                     repeats_equal = False
             idx_eq = bool(torch.equal(first["indices"], b_idx))
@@ -115,7 +125,6 @@ def main() -> int:
                 "expected_tie_order_match": exp_ok,
                 "candidate_device": str(first["indices"].device),
                 "baseline_device": str(b_idx.device),
-                "receipt_device": (receipt_dev.get("device") if isinstance(receipt_dev, dict) else None) if not hasattr(receipt_dev, "attrs") else None,
                 "cuda_vs_cpu_candidate_indices_equal": cross_idx,
                 "cuda_vs_cpu_candidate_max_abs_score_diff": cross_max,
                 "passed": passed,

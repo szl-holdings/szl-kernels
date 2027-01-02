@@ -3,9 +3,9 @@
   "claim_gate": "PARITY_ONLY",
   "findings": [
     {
-      "finding": "governed_cosine_topk has no CUDA or Blackwell same-device baseline in this run. The matched baseline executed here is the unblocked float64 cosine top-k on CPU, the same device as the blocked candidate. CUDA parity stays NOT_RUN.",
+      "finding": "The CPU harness lane did not execute CUDA; its matched baseline is the unblocked float64 cosine top-k on CPU, the same device as the blocked candidate. A separate same-device CUDA baseline for governed_cosine_topk was run on forever-home and is recorded in frontier/p6_cat03/cuda_same_device_baseline.json; --check verifies that record's internal consistency and hashes but does not re-execute it on GPU. checked_rms_norm and FA4 CUDA lanes, Blackwell-specific kernel gates, and performance stay NOT_RUN.",
       "id": "NF-C3-01",
-      "status": "NOT_RUN"
+      "status": "CPU_LANE_NOT_RUN_SEPARATE_CUDA_RECORD"
     },
     {
       "finding": "checked_rms_norm is a Triton CUDA kernel. This host has no CUDA device used by the harness, and the Triton kernel was not launched. Only the eager checked_torch_reference was compared with an independent float64 RMSNorm on CPU. Historical GPU receipts are not re-measured here.",

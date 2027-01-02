@@ -19,23 +19,55 @@
       "sha256": "1f4abe1457d1011b80785c1566097e12b5c435203eae90f2d74ef941e92e5e56"
     },
     {
+      "path": "torch-ext/szl_kernels/__init__.py",
+      "sha256": "85db2ff8147180b751dcbfa52f1aedc003328f05fe577a5be2c8b36a0f6720ec"
+    },
+    {
+      "path": "torch-ext/szl_kernels/_chain.py",
+      "sha256": "9344309099b3b8e8f4a30f7d412c699ea8637a09d3cbf35d101d8c3beca01b56"
+    },
+    {
+      "path": "torch-ext/szl_kernels/_ops.py",
+      "sha256": "b5c4fbced950da908f3d4b0a7b4b5efa43e8d7fc735b8e4c00f7bd9952c85f80"
+    },
+    {
+      "path": "torch-ext/szl_kernels/miniembed.py",
+      "sha256": "1a4bba8a629442d74b2240621092e18046e672fc7094a4799666af9efb16bd50"
+    },
+    {
+      "path": "torch-ext/szl_kernels/estate.py",
+      "sha256": "c2f17449ff5a02f3491b42cf5264329bbfa037768873e04034da73c485150c96"
+    },
+    {
+      "path": "scripts/fa4_phase1_baselines.py",
+      "sha256": "a96c99bb6d15b527f2f9cda71080e573e395168125f61f956dd15083b3bf232c"
+    },
+    {
       "path": "frontier/p6_cat03/preregistration.json",
       "sha256": "1def83906c6edde8f6982e1f1de16aa93188738746b8afab6590f4519069d1bc"
     },
     {
       "path": "frontier/p6_cat03_harness.py",
-      "sha256": "91adfe72b7e74af67dbde9b8a19f7b1eaaa41f2aa077f68461f9d831562a1ec3"
+      "sha256": "19ceea5fcd03171662a74c2f70e8761e450e7efa041f44f11bf6017744ec830e"
+    },
+    {
+      "path": "frontier/cuda_cosine_baseline.py",
+      "sha256": "97a31e30d317396de682fb1615fd5404eb8cf57e27e98295c6cd5e78ef9cbe1b"
     }
   ],
   "key_state": "KEY_UNAVAILABLE",
   "outputs": [
     {
       "path": "frontier/p6_cat03/results.json",
-      "sha256": "84ab9c7a03910809522097e1f7b8bb6c9df1e880e79e39cbd90e364cc078f014"
+      "sha256": "709fba6b2e07e4a4793d8f867b3da864141fcd475c3e1e91af632368f23d9aa5"
     },
     {
       "path": "frontier/p6_cat03/negative_findings.json",
-      "sha256": "f24a3378bdff942920347fd69298f2fc6d8b9930ed055f6a147cfc27230a337f"
+      "sha256": "cfb3e5e80a3cfa10789f8a950df3faf67ab0b4249c9075a77c87621389b13eb3"
+    },
+    {
+      "path": "frontier/p6_cat03/cuda_same_device_baseline.json",
+      "sha256": "c37867c68f43af4a208471a5d70169244a52df29fe8d8e0cc82e79597f698f60"
     }
   ],
   "record": "p6.witness_manifest/v1",

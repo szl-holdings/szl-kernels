@@ -44,7 +44,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 5.960464477539063e-08,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               0.5982686281204224,
@@ -116,7 +115,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               0.5982685089111328,
@@ -188,7 +186,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               0.5982685089111328,
@@ -260,7 +257,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               0.5982685089111328,
@@ -408,7 +404,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 0.0,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               1.0,
@@ -442,7 +437,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 0.0,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               1.0,
@@ -476,7 +470,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 0.0,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               1.0,
@@ -510,7 +503,6 @@
           "indices_match_same_device_cuda_baseline": true,
           "max_abs_score_error_vs_cuda_baseline": 0.0,
           "passed": true,
-          "receipt_device": null,
           "scores": [
             [
               1.0,
@@ -572,7 +564,8 @@
   "gpu_memory_free_gib_before": 66.542,
   "gpu_memory_total_gib": 94.97,
   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
-  "host": "forever-home",
+  "host_identity": "self-reported by socket.gethostname(); not independently attested",
+  "host_observed": "forever-home",
   "kernel": "governed_cosine_topk",
   "passed": true,
   "performance": "NOT_RUN",

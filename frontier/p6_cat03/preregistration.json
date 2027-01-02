@@ -1,0 +1,66 @@
+{
+  "ablations": [
+    "governed_cosine_topk block_rows variants",
+    "score-only unstable tie ordering",
+    "RMSNorm with the weight removed",
+    "FA4 conditional_rescale off versus on"
+  ],
+  "baselines": {
+    "checked_rms_norm": "independent float64 RMSNorm on CPU; candidate under test on this lane is checked_torch_reference, not the Triton kernel",
+    "fa4_phase2": "fp32 scaled_dot_product_attention with is_causal=True on the same CPU device",
+    "governed_cosine_topk": "unblocked float64 cosine top-k on the same CPU device, stable sort, ascending document index tie break"
+  },
+  "category_id": "cat-03-kernel-parity",
+  "category_name": "Kernel Parity and Same-Device Baseline",
+  "claim_gate": "PARITY_ONLY",
+  "claim_rule": "No superiority claim. Ceiling is PARITY_ONLY. CUDA and Blackwell gates stay NOT_RUN unless executed on qualified forever-home hardware. Speed is not measured.",
+  "frozen_inputs": [
+    {
+      "path": "frontier/p6_cat03/frozen_cases.json",
+      "sha256": "003a038ad5dc53b45561404a575d0a65fae3f74e96bf92e8670d30e76e2c1dce"
+    },
+    {
+      "path": "torch-ext/szl_kernels/retrieval.py",
+      "sha256": "93550e9431edbf20fa7b06aed78ed5e93a66797ebc2d1a3b3e5e86cc0a4c6ca2"
+    },
+    {
+      "path": "frontier/checked_norm/checked_rms_norm.py",
+      "sha256": "8bc67c78a2ecb26169ee316e35a161138179846fa6080cfa77f4da6dd4f38a4a"
+    },
+    {
+      "path": "scripts/fa4_phase2_conditional_rescale.py",
+      "sha256": "1f4abe1457d1011b80785c1566097e12b5c435203eae90f2d74ef941e92e5e56"
+    }
+  ],
+  "hypothesis": "On frozen CPU inputs, governed_cosine_topk matches an unblocked float64 cosine top-k baseline on the same CPU device across preregistered block sizes; the checked RMSNorm eager reference matches an independent float64 RMSNorm; and both FA4 phase-2 reference arms match fp32 SDPA within the existing 0.05 gate. CUDA, Blackwell, YARQA-ATTN CUDA build, and performance comparisons are not executed.",
+  "negative_findings_required": [
+    "NF-C3-01",
+    "NF-C3-02",
+    "NF-C3-03",
+    "NF-C3-04",
+    "NF-C3-05"
+  ],
+  "promotion": "HOLD",
+  "record": "p6.preregistration/v1",
+  "stop_conditions": [
+    "frozen input hash missing or mismatched",
+    "generated case digest mismatch",
+    "tolerance regression",
+    "non-deterministic replay"
+  ],
+  "subject": {
+    "base_commit": "f6ec17b3393b346d24b33dcbcb40003c93e73344",
+    "repo": "szl-holdings/szl-kernels"
+  },
+  "superiority_claimed": false,
+  "tolerance_gates": {
+    "checked_rms_norm_reference_atol": 1e-05,
+    "checked_rms_norm_reference_rtol": 1e-05,
+    "deterministic_repeats": 5,
+    "fa4_phase2_atol": 0.05,
+    "governed_cosine_topk_atol": 2e-07,
+    "governed_cosine_topk_rtol": 2e-06,
+    "index_match": "exact"
+  },
+  "written_before_scoring": true
+}

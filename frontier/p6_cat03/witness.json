@@ -1,0 +1,90 @@
+{
+  "claim_gate": "PARITY_ONLY",
+  "external_trust_root": null,
+  "inputs": [
+    {
+      "path": "frontier/p6_cat03/frozen_cases.json",
+      "sha256": "003a038ad5dc53b45561404a575d0a65fae3f74e96bf92e8670d30e76e2c1dce"
+    },
+    {
+      "path": "torch-ext/szl_kernels/retrieval.py",
+      "sha256": "93550e9431edbf20fa7b06aed78ed5e93a66797ebc2d1a3b3e5e86cc0a4c6ca2"
+    },
+    {
+      "path": "frontier/checked_norm/checked_rms_norm.py",
+      "sha256": "8bc67c78a2ecb26169ee316e35a161138179846fa6080cfa77f4da6dd4f38a4a"
+    },
+    {
+      "path": "scripts/fa4_phase2_conditional_rescale.py",
+      "sha256": "1f4abe1457d1011b80785c1566097e12b5c435203eae90f2d74ef941e92e5e56"
+    },
+    {
+      "path": "torch-ext/szl_kernels/__init__.py",
+      "sha256": "85db2ff8147180b751dcbfa52f1aedc003328f05fe577a5be2c8b36a0f6720ec"
+    },
+    {
+      "path": "torch-ext/szl_kernels/_chain.py",
+      "sha256": "9344309099b3b8e8f4a30f7d412c699ea8637a09d3cbf35d101d8c3beca01b56"
+    },
+    {
+      "path": "torch-ext/szl_kernels/_ops.py",
+      "sha256": "b5c4fbced950da908f3d4b0a7b4b5efa43e8d7fc735b8e4c00f7bd9952c85f80"
+    },
+    {
+      "path": "torch-ext/szl_kernels/miniembed.py",
+      "sha256": "1a4bba8a629442d74b2240621092e18046e672fc7094a4799666af9efb16bd50"
+    },
+    {
+      "path": "torch-ext/szl_kernels/estate.py",
+      "sha256": "c2f17449ff5a02f3491b42cf5264329bbfa037768873e04034da73c485150c96"
+    },
+    {
+      "path": "scripts/fa4_phase1_baselines.py",
+      "sha256": "a96c99bb6d15b527f2f9cda71080e573e395168125f61f956dd15083b3bf232c"
+    },
+    {
+      "path": "frontier/p6_cat03/preregistration.json",
+      "sha256": "1def83906c6edde8f6982e1f1de16aa93188738746b8afab6590f4519069d1bc"
+    },
+    {
+      "path": "frontier/p6_cat03_harness.py",
+      "sha256": "19ceea5fcd03171662a74c2f70e8761e450e7efa041f44f11bf6017744ec830e"
+    },
+    {
+      "path": "frontier/cuda_cosine_baseline.py",
+      "sha256": "97a31e30d317396de682fb1615fd5404eb8cf57e27e98295c6cd5e78ef9cbe1b"
+    }
+  ],
+  "key_state": "KEY_UNAVAILABLE",
+  "outputs": [
+    {
+      "path": "frontier/p6_cat03/results.json",
+      "sha256": "709fba6b2e07e4a4793d8f867b3da864141fcd475c3e1e91af632368f23d9aa5"
+    },
+    {
+      "path": "frontier/p6_cat03/negative_findings.json",
+      "sha256": "cfb3e5e80a3cfa10789f8a950df3faf67ab0b4249c9075a77c87621389b13eb3"
+    },
+    {
+      "path": "frontier/p6_cat03/cuda_same_device_baseline.json",
+      "sha256": "c37867c68f43af4a208471a5d70169244a52df29fe8d8e0cc82e79597f698f60"
+    }
+  ],
+  "record": "p6.witness_manifest/v1",
+  "referee": {
+    "id": "p6-cat03-replay-check",
+    "note": "The witness does not record its own replay. Run the replay command; its exit code is the check. This is not an external reviewer.",
+    "verdict": "NOT_RECORDED_IN_WITNESS"
+  },
+  "replay_command": "python3 frontier/p6_cat03_harness.py --check",
+  "replay_exit_code": "NOT_RECORDED_IN_WITNESS",
+  "self_signed": false,
+  "signature": null,
+  "signature_state": "SIGNATURE_ABSENT",
+  "superiority_claimed": false,
+  "witness": {
+    "id": "p6-cat03-hash-manifest",
+    "kind": "hash_manifest",
+    "role": "Witness"
+  }
+}

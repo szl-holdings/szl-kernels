@@ -1,0 +1,583 @@
+{
+  "baseline": "unblocked float64 cosine top-k on the same CUDA device, stable sort, ascending document index tie break",
+  "candidate_implementation": "pytorch_float32_blocked_reference",
+  "cases": [
+    {
+      "arms": [
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 1,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 5.960464477539063e-08,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              15,
+              36,
+              31,
+              34,
+              3,
+              18,
+              6
+            ],
+            [
+              22,
+              29,
+              35,
+              34,
+              6,
+              9,
+              25
+            ],
+            [
+              17,
+              25,
+              3,
+              16,
+              5,
+              27,
+              13
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 5.960464477539063e-08,
+          "passed": true,
+          "scores": [
+            [
+              0.5982686281204224,
+              0.5768990516662598,
+              0.514757513999939,
+              0.470591276884079,
+              0.4644538164138794,
+              0.43490660190582275,
+              0.40487271547317505
+            ],
+            [
+              0.492608904838562,
+              0.4801815152168274,
+              0.4361321032047272,
+              0.33047571778297424,
+              0.3209974765777588,
+              0.2909414768218994,
+              0.1966654509305954
+            ],
+            [
+              0.4590480923652649,
+              0.40884214639663696,
+              0.4064781665802002,
+              0.37672024965286255,
+              0.3718012273311615,
+              0.3334554135799408,
+              0.23397845029830933
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 4,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 1.1920928955078125e-07,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              15,
+              36,
+              31,
+              34,
+              3,
+              18,
+              6
+            ],
+            [
+              22,
+              29,
+              35,
+              34,
+              6,
+              9,
+              25
+            ],
+            [
+              17,
+              25,
+              3,
+              16,
+              5,
+              27,
+              13
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
+          "passed": true,
+          "scores": [
+            [
+              0.5982685089111328,
+              0.5768990516662598,
+              0.514757513999939,
+              0.4705912172794342,
+              0.46445387601852417,
+              0.43490660190582275,
+              0.40487274527549744
+            ],
+            [
+              0.4926088750362396,
+              0.4801815152168274,
+              0.43613213300704956,
+              0.33047574758529663,
+              0.3209974765777588,
+              0.2909415066242218,
+              0.19666549563407898
+            ],
+            [
+              0.4590480923652649,
+              0.40884214639663696,
+              0.4064781665802002,
+              0.3767203092575073,
+              0.3718012571334839,
+              0.3334554135799408,
+              0.23397845029830933
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 17,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 1.1920928955078125e-07,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              15,
+              36,
+              31,
+              34,
+              3,
+              18,
+              6
+            ],
+            [
+              22,
+              29,
+              35,
+              34,
+              6,
+              9,
+              25
+            ],
+            [
+              17,
+              25,
+              3,
+              16,
+              5,
+              27,
+              13
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
+          "passed": true,
+          "scores": [
+            [
+              0.5982685089111328,
+              0.5768991112709045,
+              0.514757513999939,
+              0.4705912172794342,
+              0.46445387601852417,
+              0.43490660190582275,
+              0.40487274527549744
+            ],
+            [
+              0.4926088750362396,
+              0.4801815152168274,
+              0.43613213300704956,
+              0.33047574758529663,
+              0.3209974765777588,
+              0.2909415066242218,
+              0.19666549563407898
+            ],
+            [
+              0.4590480923652649,
+              0.40884214639663696,
+              0.4064781665802002,
+              0.3767203092575073,
+              0.3718012571334839,
+              0.3334554135799408,
+              0.23397845029830933
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 512,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 1.1920928955078125e-07,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              15,
+              36,
+              31,
+              34,
+              3,
+              18,
+              6
+            ],
+            [
+              22,
+              29,
+              35,
+              34,
+              6,
+              9,
+              25
+            ],
+            [
+              17,
+              25,
+              3,
+              16,
+              5,
+              27,
+              13
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 8.940696716308594e-08,
+          "passed": true,
+          "scores": [
+            [
+              0.5982685089111328,
+              0.5768991112709045,
+              0.514757513999939,
+              0.4705912172794342,
+              0.46445387601852417,
+              0.43490660190582275,
+              0.40487274527549744
+            ],
+            [
+              0.4926088750362396,
+              0.4801815152168274,
+              0.43613213300704956,
+              0.33047574758529663,
+              0.3209974765777588,
+              0.2909415066242218,
+              0.19666549563407898
+            ],
+            [
+              0.4590480923652649,
+              0.40884214639663696,
+              0.4064781665802002,
+              0.3767203092575073,
+              0.3718012571334839,
+              0.3334554135799408,
+              0.23397845029830933
+            ]
+          ],
+          "scores_within_tolerance": true
+        }
+      ],
+      "cpu_baseline_indices": [
+        [
+          15,
+          36,
+          31,
+          34,
+          3,
+          18,
+          6
+        ],
+        [
+          22,
+          29,
+          35,
+          34,
+          6,
+          9,
+          25
+        ],
+        [
+          17,
+          25,
+          3,
+          16,
+          5,
+          27,
+          13
+        ]
+      ],
+      "cuda_baseline_indices": [
+        [
+          15,
+          36,
+          31,
+          34,
+          3,
+          18,
+          6
+        ],
+        [
+          22,
+          29,
+          35,
+          34,
+          6,
+          9,
+          25
+        ],
+        [
+          17,
+          25,
+          3,
+          16,
+          5,
+          27,
+          13
+        ]
+      ],
+      "cuda_baseline_indices_equal_cpu_baseline_indices": true,
+      "cuda_baseline_scores": [
+        [
+          0.5982685685157776,
+          0.5768990516662598,
+          0.514757513999939,
+          0.4705912172794342,
+          0.464453786611557,
+          0.43490660190582275,
+          0.40487268567085266
+        ],
+        [
+          0.492608904838562,
+          0.480181485414505,
+          0.43613216280937195,
+          0.33047574758529663,
+          0.3209974467754364,
+          0.2909415066242218,
+          0.19666548073291779
+        ],
+        [
+          0.4590480923652649,
+          0.4088421165943146,
+          0.4064781665802002,
+          0.37672024965286255,
+          0.3718012571334839,
+          0.3334554135799408,
+          0.23397843539714813
+        ]
+      ],
+      "id": "cosine-random-b3-n37-d13-k7",
+      "k": 7,
+      "passed": true
+    },
+    {
+      "arms": [
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 1,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 0.0,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              0,
+              2,
+              5,
+              1,
+              4,
+              3
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 0.0,
+          "passed": true,
+          "scores": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              -1.0
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 2,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 0.0,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              0,
+              2,
+              5,
+              1,
+              4,
+              3
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 0.0,
+          "passed": true,
+          "scores": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              -1.0
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 3,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 0.0,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              0,
+              2,
+              5,
+              1,
+              4,
+              3
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 0.0,
+          "passed": true,
+          "scores": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              -1.0
+            ]
+          ],
+          "scores_within_tolerance": true
+        },
+        {
+          "baseline_device": "cuda:0",
+          "block_rows": 6,
+          "candidate_device": "cuda:0",
+          "cuda_vs_cpu_candidate_indices_equal": true,
+          "cuda_vs_cpu_candidate_max_abs_score_diff": 0.0,
+          "deterministic_repeats": true,
+          "expected_tie_order_match": true,
+          "indices": [
+            [
+              0,
+              2,
+              5,
+              1,
+              4,
+              3
+            ]
+          ],
+          "indices_match_same_device_cuda_baseline": true,
+          "max_abs_score_error_vs_cuda_baseline": 0.0,
+          "passed": true,
+          "scores": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              0.0,
+              0.0,
+              -1.0
+            ]
+          ],
+          "scores_within_tolerance": true
+        }
+      ],
+      "cpu_baseline_indices": [
+        [
+          0,
+          2,
+          5,
+          1,
+          4,
+          3
+        ]
+      ],
+      "cuda_baseline_indices": [
+        [
+          0,
+          2,
+          5,
+          1,
+          4,
+          3
+        ]
+      ],
+      "cuda_baseline_indices_equal_cpu_baseline_indices": true,
+      "cuda_baseline_scores": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "id": "cosine-ties-and-zero-documents",
+      "k": 6,
+      "passed": true
+    }
+  ],
+  "claim_gate": "PARITY_ONLY",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "cuda_same_device_baseline": "MEASURED_PASS",
+  "cuda_tf32_allowed": false,
+  "float32_matmul_precision": "highest",
+  "frozen_cases_sha256": "003a038ad5dc53b45561404a575d0a65fae3f74e96bf92e8670d30e76e2c1dce",
+  "gpu_memory_free_gib_before": 66.542,
+  "gpu_memory_total_gib": 94.97,
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "host_identity": "self-reported by socket.gethostname(); not independently attested",
+  "host_observed": "forever-home",
+  "kernel": "governed_cosine_topk",
+  "passed": true,
+  "performance": "NOT_RUN",
+  "record": "p6.cat03.cuda_same_device_baseline/v1",
+  "retrieval_py_sha256": "93550e9431edbf20fa7b06aed78ed5e93a66797ebc2d1a3b3e5e86cc0a4c6ca2",
+  "superiority_claimed": false,
+  "tolerance": {
+    "atol": 2e-07,
+    "index_match": "exact",
+    "repeats": 5,
+    "rtol": 2e-06
+  },
+  "torch_cuda_version": "13.2",
+  "torch_version": "2.16.0+cu132"
+}

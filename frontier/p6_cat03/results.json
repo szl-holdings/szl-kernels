@@ -1,0 +1,514 @@
+{
+  "blackwell_gates": "NOT_RUN",
+  "category_id": "cat-03-kernel-parity",
+  "checked_rms_norm": {
+    "blackwell": "NOT_RUN",
+    "cases": [
+      {
+        "ablation_drop_weight_max_abs_error": 3.2416563034057617,
+        "ablation_drop_weight_within_tolerance": false,
+        "baseline": "independent float64 RMSNorm",
+        "deterministic_repeats": true,
+        "device": "cpu",
+        "id": "rms-random-fp32-8x64",
+        "max_abs_error": 2.384185791015625e-07,
+        "passed": true,
+        "reference": "checked_torch_reference eager formula on CPU",
+        "triton_kernel_cpu_error": "supported CUDA floating tensor required",
+        "triton_kernel_executed": false,
+        "triton_kernel_rejected_on_cpu": true,
+        "within_tolerance": true
+      },
+      {
+        "ablation_drop_weight_max_abs_error": 3.3338096141815186,
+        "ablation_drop_weight_within_tolerance": false,
+        "baseline": "independent float64 RMSNorm",
+        "deterministic_repeats": true,
+        "device": "cpu",
+        "id": "rms-large-magnitude-fp32-4x32",
+        "max_abs_error": 1.1920928955078125e-07,
+        "passed": true,
+        "reference": "checked_torch_reference eager formula on CPU",
+        "triton_kernel_cpu_error": "supported CUDA floating tensor required",
+        "triton_kernel_executed": false,
+        "triton_kernel_rejected_on_cpu": true,
+        "within_tolerance": true
+      }
+    ],
+    "cuda_kernel": "NOT_RUN",
+    "failures": [],
+    "kernel": "checked_rms_norm",
+    "passed": true,
+    "performance": "NOT_RUN",
+    "triton_import_stubbed": true
+  },
+  "claim_gate": "PARITY_ONLY",
+  "cuda_available_observed": false,
+  "cuda_gates": "NOT_RUN",
+  "device_lane": "cpu",
+  "fa4_phase2": {
+    "blackwell": "NOT_RUN",
+    "cases": [
+      {
+        "arms": [
+          {
+            "conditional_rescale": false,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.005446195602416992,
+            "passed": true,
+            "skipped_fraction": 0.0,
+            "skipped_rescales": 0,
+            "tiles": 10,
+            "within_tolerance": true
+          },
+          {
+            "conditional_rescale": true,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.005446195602416992,
+            "passed": true,
+            "skipped_fraction": 0.0,
+            "skipped_rescales": 0,
+            "tiles": 10,
+            "within_tolerance": true
+          }
+        ],
+        "baseline": "fp32 scaled_dot_product_attention math reference on the same CPU device",
+        "device": "cpu",
+        "id": "fa4-both-arms-b1-s128-h4-kv2-d32",
+        "passed": true,
+        "tolerance": 0.05
+      },
+      {
+        "arms": [
+          {
+            "conditional_rescale": false,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.005690574645996094,
+            "passed": true,
+            "skipped_fraction": 0.0,
+            "skipped_rescales": 0,
+            "tiles": 6,
+            "within_tolerance": true
+          },
+          {
+            "conditional_rescale": true,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.005690574645996094,
+            "passed": true,
+            "skipped_fraction": 0.0,
+            "skipped_rescales": 0,
+            "tiles": 6,
+            "within_tolerance": true
+          }
+        ],
+        "baseline": "fp32 scaled_dot_product_attention math reference on the same CPU device",
+        "device": "cpu",
+        "id": "fa4-gqa-b2-s96-h8-kv2-d16",
+        "passed": true,
+        "tolerance": 0.05
+      },
+      {
+        "arms": [
+          {
+            "conditional_rescale": false,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.00390625,
+            "passed": true,
+            "skipped_fraction": 0.0,
+            "skipped_rescales": 0,
+            "tiles": 10,
+            "within_tolerance": true
+          },
+          {
+            "conditional_rescale": true,
+            "deterministic_repeats": true,
+            "max_abs_error_vs_sdpa": 0.00390625,
+            "passed": true,
+            "skipped_fraction": 0.6,
+            "skipped_rescales": 6,
+            "tiles": 10,
+            "within_tolerance": true
+          }
+        ],
+        "baseline": "fp32 scaled_dot_product_attention math reference on the same CPU device",
+        "device": "cpu",
+        "id": "fa4-zero-query-skip-b1-s128-h2-kv2-d16",
+        "passed": true,
+        "tolerance": 0.05
+      }
+    ],
+    "cuda": "NOT_RUN",
+    "failures": [],
+    "kernel": "fa4_phase2_reference_tiled_attention",
+    "passed": true,
+    "performance": "NOT_RUN"
+  },
+  "governed_cosine_topk": {
+    "candidate_implementation": "pytorch_float32_blocked_reference",
+    "cases": [
+      {
+        "ablation_unstable_tie_differs_from_baseline": false,
+        "ablation_unstable_tie_indices": [
+          [
+            15,
+            36,
+            31,
+            34,
+            3,
+            18,
+            6
+          ],
+          [
+            22,
+            29,
+            35,
+            34,
+            6,
+            9,
+            25
+          ],
+          [
+            17,
+            25,
+            3,
+            16,
+            5,
+            27,
+            13
+          ]
+        ],
+        "arms": [
+          {
+            "baseline_device": "cpu",
+            "block_rows": 1,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                15,
+                36,
+                31,
+                34,
+                3,
+                18,
+                6
+              ],
+              [
+                22,
+                29,
+                35,
+                34,
+                6,
+                9,
+                25
+              ],
+              [
+                17,
+                25,
+                3,
+                16,
+                5,
+                27,
+                13
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 8.940696716308594e-08,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 4,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                15,
+                36,
+                31,
+                34,
+                3,
+                18,
+                6
+              ],
+              [
+                22,
+                29,
+                35,
+                34,
+                6,
+                9,
+                25
+              ],
+              [
+                17,
+                25,
+                3,
+                16,
+                5,
+                27,
+                13
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 1.7881393432617188e-07,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 17,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                15,
+                36,
+                31,
+                34,
+                3,
+                18,
+                6
+              ],
+              [
+                22,
+                29,
+                35,
+                34,
+                6,
+                9,
+                25
+              ],
+              [
+                17,
+                25,
+                3,
+                16,
+                5,
+                27,
+                13
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 1.7881393432617188e-07,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 512,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                15,
+                36,
+                31,
+                34,
+                3,
+                18,
+                6
+              ],
+              [
+                22,
+                29,
+                35,
+                34,
+                6,
+                9,
+                25
+              ],
+              [
+                17,
+                25,
+                3,
+                16,
+                5,
+                27,
+                13
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 1.7881393432617188e-07,
+            "passed": true,
+            "scores_within_tolerance": true
+          }
+        ],
+        "baseline": "unblocked float64 cosine top-k with stable ascending-index tie break",
+        "baseline_indices": [
+          [
+            15,
+            36,
+            31,
+            34,
+            3,
+            18,
+            6
+          ],
+          [
+            22,
+            29,
+            35,
+            34,
+            6,
+            9,
+            25
+          ],
+          [
+            17,
+            25,
+            3,
+            16,
+            5,
+            27,
+            13
+          ]
+        ],
+        "id": "cosine-random-b3-n37-d13-k7",
+        "k": 7,
+        "passed": true,
+        "same_device": "cpu"
+      },
+      {
+        "ablation_unstable_tie_differs_from_baseline": false,
+        "ablation_unstable_tie_indices": [
+          [
+            0,
+            2,
+            5,
+            1,
+            4,
+            3
+          ]
+        ],
+        "arms": [
+          {
+            "baseline_device": "cpu",
+            "block_rows": 1,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                0,
+                2,
+                5,
+                1,
+                4,
+                3
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 0.0,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 2,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                0,
+                2,
+                5,
+                1,
+                4,
+                3
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 0.0,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 3,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                0,
+                2,
+                5,
+                1,
+                4,
+                3
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 0.0,
+            "passed": true,
+            "scores_within_tolerance": true
+          },
+          {
+            "baseline_device": "cpu",
+            "block_rows": 6,
+            "deterministic_repeats": true,
+            "device": "cpu",
+            "expected_tie_order_match": true,
+            "indices": [
+              [
+                0,
+                2,
+                5,
+                1,
+                4,
+                3
+              ]
+            ],
+            "indices_match_same_device_baseline": true,
+            "matches_other_block_rows": true,
+            "max_abs_score_error": 0.0,
+            "passed": true,
+            "scores_within_tolerance": true
+          }
+        ],
+        "baseline": "unblocked float64 cosine top-k with stable ascending-index tie break",
+        "baseline_indices": [
+          [
+            0,
+            2,
+            5,
+            1,
+            4,
+            3
+          ]
+        ],
+        "id": "cosine-ties-and-zero-documents",
+        "k": 6,
+        "passed": true,
+        "same_device": "cpu"
+      }
+    ],
+    "cuda_same_device_baseline": "NOT_RUN",
+    "failures": [],
+    "kernel": "governed_cosine_topk",
+    "passed": true,
+    "performance": "NOT_RUN"
+  },
+  "passed": true,
+  "performance": "NOT_RUN",
+  "promotion": "HOLD",
+  "record": "p6.cat03.results/v1",
+  "signature_state": "SIGNATURE_ABSENT",
+  "superiority_claimed": false,
+  "torch_version_observed": "2.7.1+cpu",
+  "winner": null
+}

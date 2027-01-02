@@ -1,0 +1,196 @@
+{
+  "cases": [
+    {
+      "block_rows": [
+        1,
+        4,
+        17,
+        512
+      ],
+      "documents_shape": [
+        37,
+        13
+      ],
+      "family": "governed_cosine_topk",
+      "generated_sha256": "447f38614c0be11ec103f2fb6df6bd4383ba4cdede4402b9808533c432c4eb33",
+      "id": "cosine-random-b3-n37-d13-k7",
+      "k": 7,
+      "kind": "uniform_f32",
+      "query_shape": [
+        3,
+        13
+      ],
+      "seed": 20261226
+    },
+    {
+      "block_rows": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "documents": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ],
+      "expected_indices": [
+        [
+          0,
+          2,
+          5,
+          1,
+          4,
+          3
+        ]
+      ],
+      "expected_scores": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "family": "governed_cosine_topk",
+      "generated_sha256": "532f11219285bc000caf6f1adb7f29d5f578d78db6526de2183ded4af21ff98c",
+      "id": "cosine-ties-and-zero-documents",
+      "k": 6,
+      "kind": "explicit",
+      "query": [
+        [
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "eps": 1e-06,
+      "family": "checked_rms_norm",
+      "generated_sha256": "26c7fbbd3410ec4630b02f706cd4cf4ddaa4c4662efd8d846080da710cc497a6",
+      "id": "rms-random-fp32-8x64",
+      "kind": "uniform_f32",
+      "seed": 11,
+      "x_shape": [
+        8,
+        64
+      ]
+    },
+    {
+      "eps": 1e-06,
+      "family": "checked_rms_norm",
+      "generated_sha256": "df8e6a88e08f44ca5d4d6b0e8cd623529c305741e3db78c1802394df1122713d",
+      "id": "rms-large-magnitude-fp32-4x32",
+      "kind": "uniform_f32_continue",
+      "scale": 10000.0,
+      "seed": 11,
+      "x_shape": [
+        4,
+        32
+      ]
+    },
+    {
+      "family": "fa4_phase2",
+      "generated_sha256": "2da97892096dae49a613145ee5908d2a895fe67f78f21500930aad61ab65f554",
+      "id": "fa4-both-arms-b1-s128-h4-kv2-d32",
+      "k_shape": [
+        1,
+        2,
+        128,
+        32
+      ],
+      "kind": "gauss_bf16",
+      "q_shape": [
+        1,
+        4,
+        128,
+        32
+      ],
+      "seed": 7,
+      "tile": 32,
+      "v_shape": [
+        1,
+        2,
+        128,
+        32
+      ]
+    },
+    {
+      "family": "fa4_phase2",
+      "generated_sha256": "6373becfe500b05e20f2df5336fd1be596e2fcb7a1adf4e11fd57e2d7ad8d9c6",
+      "id": "fa4-gqa-b2-s96-h8-kv2-d16",
+      "k_shape": [
+        2,
+        2,
+        96,
+        16
+      ],
+      "kind": "gauss_bf16_continue",
+      "q_shape": [
+        2,
+        8,
+        96,
+        16
+      ],
+      "seed": 7,
+      "tile": 32,
+      "v_shape": [
+        2,
+        2,
+        96,
+        16
+      ]
+    },
+    {
+      "family": "fa4_phase2",
+      "generated_sha256": "7153758a3e448d95cb2d43af809b9e9e51506bb31eb6c00b9dc382a3479f4950",
+      "id": "fa4-zero-query-skip-b1-s128-h2-kv2-d16",
+      "k_shape": [
+        1,
+        2,
+        128,
+        16
+      ],
+      "kind": "zero_q_gauss_bf16_continue",
+      "q_shape": [
+        1,
+        2,
+        128,
+        16
+      ],
+      "seed": 7,
+      "tile": 32,
+      "v_shape": [
+        1,
+        2,
+        128,
+        16
+      ]
+    }
+  ],
+  "generation": "Values are produced by python random.Random, then quantized through torch.float32 or torch.bfloat16. The digests below bind the generated nested lists, not the RNG implementation alone.",
+  "record": "p6.cat03.frozen_cases/v1"
+}
